@@ -30,6 +30,7 @@ export type WebpackFunction = {
 };
 
 type WebpackConfig = {
+  context: string;
   resolve: { alias: Record<string, unknown> };
   module: { rules: unknown[] };
   plugins: unknown[];
@@ -48,7 +49,12 @@ export function readWebpackFunction(
   if (typeof webpack !== "function") return read;
   // Next's compiler, as the loader of a rule names it.
   const babel = { loader: "next-swc-loader", options: {} };
-  const before: WebpackConfig = { resolve: { alias: {} }, module: { rules: [] }, plugins: [] };
+  const before: WebpackConfig = {
+    context: options.root,
+    resolve: { alias: {} },
+    module: { rules: [] },
+    plugins: [],
+  };
   let after: WebpackConfig;
   try {
     after = (webpack as (config: WebpackConfig, options: object) => WebpackConfig)(before, {

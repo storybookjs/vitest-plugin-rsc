@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import path from "node:path";
 import { expect, test } from "vitest";
 import { aliasOf, importOfFile, readWebpackFunction } from "./webpack.ts";
 
@@ -87,4 +88,20 @@ test("names a file of a package by its import, for Vite to pre-bundle it", () =>
   expect(importOfFile(file)).toMatch(/^magic-string\/dist\/magic-string\.[\w.]+js$/);
   expect(importOfFile("/app/mdx-components")).toBe("/app/mdx-components");
   expect(importOfFile("@mdx-js/react")).toBe("@mdx-js/react");
+});
+
+test("passes the project root as config.context to the webpack function", () => {
+  const read = readWebpackFunction(
+    (config: { context: string; resolve: { alias: Record<string, unknown> } }) => {
+      config.resolve.alias.example = path.resolve(config.context, "example.js");
+      return config;
+    },
+    options,
+  );
+
+  expect(read).toEqual({
+    rules: [],
+    aliases: { example: [path.resolve(options.root, "example.js")] },
+    differences: [],
+  });
 });
